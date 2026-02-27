@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Автобухгалтерия • РАБОЧАЯ</title>
+    <style>
+        /* ДИЗАЙН ПОЛНОСТЬЮ СОХРАНЕН - ТОТ ЖЕ, ЧТО ВЫ ОДОБРИЛИ */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #e0e0e0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+            padding: 8px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+        .app {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border: 1px solid #777;
+            box-shadow: 2px 2px 0 #555;
+            padding: 12px;
+        }
+        h1, h2, h3 {
+            font-weight: 500;
+            border-bottom: 1px solid #777;
+            padding-bottom: 5px;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        h1 { font-size: 1.7rem; }
+        h2 { font-size: 1.3rem; }
+        h3 { font-size: 1.1rem; }
+
+        .cars-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .car-card {
+            border: 1.5px solid #444;
+            padding: 10px;
+            background: #f8f8f8;
+        }
+        .car-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #888;
+            padding-bottom: 4px;
+        }
+        .car-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .car-total {
+            font-size: 1rem;
+            background: #333;
+            color: white;
+            padding: 2px 6px;
+            white-space: nowrap;
+        }
+        .car-stats {
+            font-size: 0.85rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .stat-label { color: #444; }
+
+        .form-section {
+            border: 1px solid #777;
+            padding: 12px;
+            margin-bottom: 16px;
+            background: #fcfcfc;
+        }
+        .form-row {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #333;
+            margin-bottom: 2px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #666;
+            background: white;
+            font-size: 1rem;
+            border-radius: 0;
+            -webkit-appearance: none;
+        }
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        button {
+            flex: 1 1 auto;
+            background: #e0e0e0;
+            border: 1px solid #555;
+            padding: 12px 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            min-width: 120px;
+        }
+        button.primary {
+            background: #c8c8c8;
+            border-color: #222;
+        }
+        button:active {
+            background: #b0b0b0;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 12px;
+            border: 1px solid #888;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 400px;
+        }
+        th, td {
+            border: 1px solid #777;
+            padding: 8px 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #d0d0d0;
+            font-weight: 600;
+        }
+        td:last-child, th:last-child {
+            text-align: right;
+        }
+        .total-row {
+            background: #e0e0e0;
+            font-weight: 700;
+        }
+
+        .month-summary {
+            width: 100%;
+            border: 1px solid #444;
+            margin: 12px 0;
+        }
+        .month-summary td, .month-summary th {
+            padding: 6px 4px;
+            font-size: 0.8rem;
+        }
+
+        .message {
+            padding: 10px;
+            border: 1px solid #333;
+            background: #f0f0f0;
+            margin-top: 16px;
+            font-size: 0.9rem;
+        }
+        .success { border-color: #060; background: #e6ffe6; }
+        .error { border-color: #800; background: #ffe6e6; }
+
+        .fuel-positive { color: #060; }
+        .nowrap { white-space: nowrap; }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .filter-bar select {
+            width: auto;
+            flex: 2;
+            min-width: 140px;
+        }
+        .filter-bar button {
+            flex: 0 1 auto;
+            padding: 10px 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>🚗 2 авто: расходы</h1>
+
+    <!-- Два автомобиля -->
+    <div class="cars-grid">
+        <!-- Приора Универсал -->
+        <div class="car-card" data-car="priora">
+            <div class="car-header">
+                <span class="car-name">Лада Приора</span>
+                <span class="car-total" id="totalPriora">0 ₽</span>
+            </div>
+            <div class="car-stats">
+                <span class="stat-label">Заправок:</span> <span id="fuelCountPriora">0</span>
+                <span class="stat-label">Сервис:</span> <span id="serviceCountPriora">0</span>
+                <span class="stat-label">Посл. заправка:</span> <span id="lastFuelPriora">—</span>
+                <span class="stat-label">Всего операций:</span> <span id="totalOpsPriora">0</span>
+            </div>
+        </div>
+        <!-- Kia Rio Хэтчбэк -->
+        <div class="car-card" data-car="rio">
+            <div class="car-header">
+                <span class="car-name">Kia Rio</span>
+                <span class="car-total" id="totalRio">0 ₽</span>
+            </div>
+            <div class="car-stats">
+                <span class="stat-label">Заправок:</span> <span id="fuelCountRio">0</span>
+                <span class="stat-label">Сервис:</span> <span id="serviceCountRio">0</span>
+                <span class="stat-label">Посл. заправка:</span> <span id="lastFuelRio">—</span>
+                <span class="stat-label">Всего операций:</span> <span id="totalOpsRio">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок новой операции -->
+    <div class="form-section">
+        <h2>➕ Новая операция</h2>
+        <div class="form-row">
+            <label>Авто</label>
+            <select id="carSelect">
+                <option value="priora">Лада Приора (универсал)</option>
+                <option value="rio">Kia Rio (хэтчбэк)</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label>Тип</label>
+            <select id="expenseType">
+                <option value="fuel">⛽ Заправка</option>
+                <option value="service">🔧 ТО / Запчасти</option>
+                <option value="wash">🧼 Мойка</option>
+                <option value="tax">📄 Налог/Страховка</option>
+                <option value="other">📦 Прочее</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label>Дата</label>
+            <input type="date" id="expenseDate">
+        </div>
+        <div class="form-row">
+            <label>Сумма (₽)</label>
+            <input type="number" id="expenseAmount" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-row">
+            <label>Описание / запчасти</label>
+            <textarea id="expenseDesc" placeholder="АИ-95, масло, фильтр..."></textarea>
+        </div>
+        <div class="form-row">
+            <label>Пробег (км)</label>
+            <input type="number" id="expenseMileage" min="0" step="1" placeholder="например 15230">
+        </div>
+        <div class="button-group">
+            <button class="primary" id="addExpenseBtn">✅ Добавить</button>
+            <button id="resetFormBtn">🔄 Очистить</button>
+        </div>
+    </div>
+
+    <!-- Сводка за текущий месяц -->
+    <h2>📆 Текущий месяц</h2>
+    <div class="table-responsive">
+        <table class="month-summary">
+            <thead>
+                <tr><th>Авто</th><th>Топливо</th><th>Сервис</th><th>Прочее</th><th>Всего</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Приора</td><td id="monthFuelPriora">0</td><td id="monthServicePriora">0</td><td id="monthOtherPriora">0</td><td id="monthTotalPriora">0</td></tr>
+                <tr><td>Rio</td><td id="monthFuelRio">0</td><td id="monthServiceRio">0</td><td id="monthOtherRio">0</td><td id="monthTotalRio">0</td></tr>
+                <tr class="total-row"><td>ИТОГО</td><td id="monthFuelTotal">0</td><td id="monthServiceTotal">0</td><td id="monthOtherTotal">0</td><td id="monthGrandTotal">0</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- История с фильтром -->
+    <h2>📋 Журнал расходов</h2>
+    <div class="filter-bar">
+        <select id="historyFilter">
+            <option value="all">Все автомобили</option>
+            <option value="priora">Лада Приора</option>
+            <option value="rio">Kia Rio</option>
+        </select>
+        <button id="applyFilterBtn">Показать</button>
+        <button id="clearHistoryBtn" style="margin-left:auto;">🗑 Очистить</button>
+    </div>
+    <div class="table-responsive">
+        <table id="historyTable">
+            <thead>
+                <tr><th>Дата</th><th>Авто</th><th>Тип</th><th>Сумма</th><th>Описание</th><th>Пробег</th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Инфо-сообщение -->
+    <div id="infoMessage" class="message">Готово. Добавляйте расходы.</div>
+</div>
+
+<script>
+    (function() {
+        // ---------- ИНИЦИАЛИЗАЦИЯ ДАННЫХ (ИСПРАВЛЕНО) ----------
+        const CARS = {
+            priora: { name: 'Лада Приора (универсал)', short: 'Приора' },
+            rio: { name: 'Kia Rio (хэтчбэк)', short: 'Rio' }
+        };
+
+        // Начальные данные для демонстрации
+        let expenses = [
+            {
+                id: 'e1',
+                date: new Date(2026, 1, 15, 12, 0), // 15 февраля 2026
+                carId: 'priora',
+                type: 'fuel',
+                amount: 2100.50,
+                desc: 'АИ-95 35л',
+                mileage: 12450
+            },
+            {
+                id: 'e2',
+                date: new Date(2026, 1, 20, 16, 30),
+                carId: 'rio',
+                type: 'service',
+                amount: 5500,
+                desc: 'Масло Mobil + фильтр',
+                mileage: 45200
+            },
+            {
+                id: 'e3',
+                date: new Date(2026, 2, 5, 10, 15), // 5 марта 2026
+                carId: 'priora',
+                type: 'fuel',
+                amount: 1850,
+                desc: 'АИ-92 30л',
+                mileage: 12900
+            },
+            {
+                id: 'e4',
+                date: new Date(2026, 2, 7, 9, 45),
+                carId: 'rio',
+                type: 'wash',
+                amount: 600,
+                desc: 'Мойка+пылесос',
+                mileage: null
+            },
+            {
+                id: 'e5',
+                date: new Date(), // сегодняшняя дата для теста текущего месяца
+                carId: 'rio',
+                type: 'tax',
+                amount: 3200,
+                desc: 'ОСАГО',
+                mileage: null
+            }
+        ];
+
+        let lastExpenseId = expenses.length + 100;
+
+        // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (ИСПРАВЛЕНЫ) ----------
+        function formatDate(date) {
+            if (!date) return '—';
+            const d = new Date(date);
+            return d.toLocaleDateString('ru-RU', { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric' 
+            }) + ' ' + d.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        function formatCurrency(amount) {
+            return amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$& ') + ' ₽';
+        }
+
+        function isCurrentMonth(date) {
+            const now = new Date();
+            const d = new Date(date);
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // ---------- ОБНОВЛЕНИЕ ВСЕЙ СТАТИСТИКИ (ИСПРАВЛЕНО) ----------
+        function updateAllStats() {
+            // Общие суммы по авто
+            const totals = { priora: 0, rio: 0 };
+            const fuelCount = { priora: 0, rio: 0 };
+            const serviceCount = { priora: 0, rio: 0 };
+            const totalOps = { priora: 0, rio: 0 };
+            const lastFuel = { priora: null, rio: null };
+
+            // Месячные суммы
+            const monthFuel = { priora: 0, rio: 0 };
+            const monthService = { priora: 0, rio: 0 };
+            const monthOther = { priora: 0, rio: 0 };
+            const monthTotal = { priora: 0, rio: 0 };
+
+            // Проходим по всем расходам
+            expenses.forEach(exp => {
+                const car = exp.carId;
+                if (!totals.hasOwnProperty(car)) return;
+
+                // Общая сумма
+                totals[car] += exp.amount;
+                totalOps[car]++;
+
+                // Счетчики по типам
+                if (exp.type === 'fuel') {
+                    fuelCount[car]++;
+                    if (!lastFuel[car] || new Date(exp.date) > new Date(lastFuel[car])) {
+                        lastFuel[car] = exp.date;
+                    }
+                }
+                if (exp.type === 'service') {
+                    serviceCount[car]++;
+                }
+
+                // Статистика за текущий месяц
+                if (isCurrentMonth(exp.date)) {
+                    monthTotal[car] += exp.amount;
+                    if (exp.type === 'fuel') {
+                        monthFuel[car] += exp.amount;
+                    } else if (exp.type === 'service') {
+                        monthService[car] += exp.amount;
+                    } else {
+                        monthOther[car] += exp.amount;
+                    }
+                }
+            });
+
+            // Обновляем карточки автомобилей
+            for (let car in CARS) {
+                document.getElementById(`total${capitalize(car)}`).textContent = formatCurrency(totals[car] || 0);
+                document.getElementById(`fuelCount${capitalize(car)}`).textContent = fuelCount[car] || 0;
+                document.getElementById(`serviceCount${capitalize(car)}`).textContent = serviceCount[car] || 0;
+                document.getElementById(`totalOps${capitalize(car)}`).textContent = totalOps[car] || 0;
+                
+                const last = lastFuel[car];
+                document.getElementById(`lastFuel${capitalize(car)}`).textContent = last ? new Date(last).toLocaleDateString('ru-RU') : '—';
+            }
+
+            // Обновляем месячную сводку
+            document.getElementById('monthFuelPriora').textContent = formatCurrency(monthFuel.priora);
+            document.getElementById('monthServicePriora').textContent = formatCurrency(monthService.priora);
+            document.getElementById('monthOtherPriora').textContent = formatCurrency(monthOther.priora);
+            document.getElementById('monthTotalPriora').textContent = formatCurrency(monthTotal.priora);
+
+            document.getElementById('monthFuelRio').textContent = formatCurrency(monthFuel.rio);
+            document.getElementById('monthServiceRio').textContent = formatCurrency(monthService.rio);
+            document.getElementById('monthOtherRio').textContent = formatCurrency(monthOther.rio);
+            document.getElementById('monthTotalRio').textContent = formatCurrency(monthTotal.rio);
+
+            // Общие итоги за месяц
+            const monthFuelTotal = monthFuel.priora + monthFuel.rio;
+            const monthServiceTotal = monthService.priora + monthService.rio;
+            const monthOtherTotal = monthOther.priora + monthOther.rio;
+            const monthGrandTotal = monthTotal.priora + monthTotal.rio;
+
+            document.getElementById('monthFuelTotal').textContent = formatCurrency(monthFuelTotal);
+            document.getElementById('monthServiceTotal').textContent = formatCurrency(monthServiceTotal);
+            document.getElementById('monthOtherTotal').textContent = formatCurrency(monthOtherTotal);
+            document.getElementById('monthGrandTotal').textContent = formatCurrency(monthGrandTotal);
+        }
+
+        // ---------- ОТРИСОВКА ИСТОРИИ (ИСПРАВЛЕНО) ----------
+        function renderHistory(filterCar = 'all') {
+            const tbody = document.getElementById('historyBody');
+            tbody.innerHTML = '';
+            
+            // Сортировка по дате (сначала новые)
+            const sorted = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach(exp => {
+                if (filterCar !== 'all' && exp.carId !== filterCar) return;
+                
+                const carInfo = CARS[exp.carId] || { short: exp.carId };
+                const typeMap = {
+                    fuel: '⛽',
+                    service: '🔧',
+                    wash: '🧼',
+                    tax: '📄',
+                    other: '📦'
+                };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="nowrap">${formatDate(exp.date)}</td>
+                    <td>${carInfo.short}</td>
+                    <td>${typeMap[exp.type] || exp.type}</td>
+                    <td class="nowrap">${formatCurrency(exp.amount)}</td>
+                    <td>${exp.desc || '—'}</td>
+                    <td>${exp.mileage ? exp.mileage + ' км' : '—'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            if (tbody.children.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Нет записей</td></tr>';
+            }
+        }
+
+        // ---------- ПОЛНОЕ ОБНОВЛЕНИЕ UI ----------
+        function refreshUI() {
+            updateAllStats();
+            const filter = document.getElementById('historyFilter').value;
+            renderHistory(filter);
+        }
+
+        // ---------- СООБЩЕНИЯ ----------
+        function setMessage(text, isError = false) {
+            const msg = document.getElementById('infoMessage');
+            msg.textContent = text;
+            msg.classList.remove('success', 'error');
+            msg.classList.add(isError ? 'error' : 'success');
+        }
+
+        // ---------- ДОБАВЛЕНИЕ РАСХОДА (ИСПРАВЛЕНО) ----------
+        function addExpense(carId, type, dateStr, amount, desc, mileageStr) {
+            // Валидация
+            if (!carId) {
+                setMessage('Выберите автомобиль', true);
+                return false;
+            }
+            
+            if (!amount || parseFloat(amount) <= 0) {
+                setMessage('Введите корректную сумму', true);
+                return false;
+            }
+            
+            if (!dateStr) {
+                setMessage('Выберите дату', true);
+                return false;
+            }
+
+            const amountNum = parseFloat(amount);
+            if (isNaN(amountNum) || amountNum <= 0) {
+                setMessage('Сумма должна быть положительным числом', true);
+                return false;
+            }
+
+            // Создаем запись
+            const newId = 'exp_' + (lastExpenseId++);
+            const date = new Date(dateStr);
+            date.setHours(12, 0, 0, 0); // Устанавливаем полдень для единообразия
+
+            const expense = {
+                id: newId,
+                date: date,
+                carId: carId,
+                type: type,
+                amount: amountNum,
+                desc: desc.trim() || '',
+                mileage: mileageStr ? parseInt(mileageStr) : null
+            };
+
+            expenses.push(expense);
+            setMessage(`Добавлено: ${CARS[carId].short} — ${formatCurrency(amountNum)}`);
+            refreshUI();
+            return true;
+        }
+
+        // ---------- ОЧИСТКА ИСТОРИИ ----------
+        function clearHistory() {
+            if (expenses.length === 0) {
+                setMessage('История уже пуста');
+                return;
+            }
+            
+            if (confirm('Удалить ВСЕ записи о расходах?')) {
+                expenses = [];
+                setMessage('История очищена');
+                refreshUI();
+            }
+        }
+
+        // ---------- СБРОС ФОРМЫ ----------
+        function resetForm() {
+            document.getElementById('carSelect').value = 'priora';
+            document.getElementById('expenseType').value = 'fuel';
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenseDate').value = today;
+            
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDesc').value = '';
+            document.getElementById('expenseMileage').value = '';
+            
+            setMessage('Форма очищена');
+        }
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ----------
+        window.addEventListener('load', function() {
+            // Устанавливаем сегодняшнюю дату
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenseDate').value = today;
+
+            // Первое обновление UI
+            refreshUI();
+            setMessage('Система готова. Данные загружены.');
+
+            // Обработчики событий
+            document.getElementById('addExpenseBtn').addEventListener('click', function() {
+                addExpense(
+                    document.getElementById('carSelect').value,
+                    document.getElementById('expenseType').value,
+                    document.getElementById('expenseDate').value,
+                    document.getElementById('expenseAmount').value,
+                    document.getElementById('expenseDesc').value,
+                    document.getElementById('expenseMileage').value
+                );
+            });
+
+            document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+
+            document.getElementById('applyFilterBtn').addEventListener('click', function() {
+                const filter = document.getElementById('historyFilter').value;
+                renderHistory(filter);
+                setMessage(`Фильтр применен: ${filter === 'all' ? 'все авто' : CARS[filter].short}`);
+            });
+
+            document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+
+            // Автоматическое обновление при изменении фильтра
+            document.getElementById('historyFilter').addEventListener('change', function() {
+                renderHistory(this.value);
+            });
+
+            // Enter в полях формы (удобство)
+            document.getElementById('expenseAmount').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('addExpenseBtn').click();
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>
